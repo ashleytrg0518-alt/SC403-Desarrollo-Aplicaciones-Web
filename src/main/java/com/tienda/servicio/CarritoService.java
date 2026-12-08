@@ -1,0 +1,8 @@
+package com.tienda.servicio;
+import com.tienda.modelo.*;import com.tienda.repositorio.*;import java.util.*;import java.math.BigDecimal;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;
+@Service public class CarritoService {
+ private final ProductoRepository productos;private final FacturaRepository facturas;private final VentaRepository ventas;
+ public CarritoService(ProductoRepository p,FacturaRepository f,VentaRepository v){productos=p;facturas=f;ventas=v;}
+ // Se vuelve a consultar el inventario al confirmar; no se confía en el precio del navegador.
+ @Transactional public Factura comprar(Map<Long,Integer> carrito,String usuario){if(carrito.isEmpty())throw new IllegalArgumentException("Carrito vacío");Factura f=new Factura();f.setUsuario(usuario);f.setFecha(java.time.LocalDateTime.now());f.setEstado(EstadoFactura.PAGADA);f.setTotal(BigDecimal.ZERO);facturas.save(f);for(var e:new TreeMap<>(carrito).entrySet()){Producto p=productos.bloquear(e.getKey()).orElseThrow();int n=e.getValue();if(n<1||!p.isActivo()||p.getExistencias()<n)throw new IllegalArgumentException("Existencias insuficientes");p.setExistencias(p.getExistencias()-n);Venta v=new Venta();v.setFactura(f);v.setProductoId(p.getId());v.setDescripcion(p.getDescripcion());v.setCantidad(n);v.setPrecio(p.getPrecio());ventas.save(v);f.setTotal(f.getTotal().add(p.getPrecio().multiply(BigDecimal.valueOf(n))));}return f;}
+}
