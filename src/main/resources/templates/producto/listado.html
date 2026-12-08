@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h2 class="h3 mb-1">Catálogo de productos</h2><p class="text-muted mb-0">Explora los productos disponibles en TechShop.</p></div>
+    <a sec:authorize="hasAnyRole('ADMIN','VENDEDOR')" class="btn btn-success" th:href="@{/consultas/ampliada}"><i class="fa-solid fa-magnifying-glass me-1"></i> Consulta ampliada</a>
+  </div>
+  <nav class="nav nav-pills gap-2 mb-4" aria-label="Filtrar por categoría">
+    <a class="nav-link" th:classappend="${categoriaId == null} ? ' active' : ''" th:href="@{/catalogo}">Todos</a>
+    <a th:each="cat : ${categorias}" class="nav-link" th:classappend="${categoriaId != null and categoriaId == cat.id} ? ' active' : ''" th:href="@{/catalogo(categoriaId=${cat.id})}" th:text="${cat.descripcion}">Categoría</a>
+  </nav>
+  <div th:if="${#lists.isEmpty(productos)}" class="alert alert-info">No hay productos en esta categoría.</div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <div class="col" th:each="producto : ${productos}">
+      <article class="card h-100 shadow-sm border-0 product-card">
+        <div class="product-visual"><img th:src="${producto.rutaImagen != null ? producto.rutaImagen : producto.id == 1 ? '/img/laptop-lenovo.png' : producto.id == 2 ? '/img/laptop-hp.png' : producto.id == 3 ? '/img/teclado-mecanico.png' : producto.id == 4 ? '/img/mouse-inalambrico.png' : producto.id == 5 ? '/img/monitor-24.png' : producto.id == 6 ? '/img/monitor-27.png' : producto.id == 7 ? '/img/cable-hdmi.png' : producto.id == 8 ? '/img/laptop-dell.png' : producto.id == 9 ? '/img/producto-descontinuado.svg' : '/img/laptop-lenovo.png'}" th:alt="${producto.descripcion}" loading="lazy" class="product-image"/></div>
+        <div class="card-body d-flex flex-column">
+          <span class="small text-success fw-semibold" th:text="${producto.categoria.descripcion}">Categoría</span>
+          <h3 class="h6 mt-2" th:text="${producto.descripcion}">Producto</h3>
+          <p class="fw-bold text-success mt-auto mb-2" th:text="${'₡ ' + #numbers.formatDecimal(producto.precio, 1, 'COMMA', 2, 'POINT')}">Precio</p>
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <span class="badge" th:classappend="${producto.existencias > 0} ? ' text-bg-success' : ' text-bg-secondary'" th:text="${producto.existencias > 0 ? 'Disponible' : 'Agotado'}">Estado</span>
+            <span class="small text-muted" th:text="${'Stock: ' + producto.existencias}">Stock</span>
+          </div>
+        </div>
+      <form th:if="${producto.existencias > 0}" method="post" th:action="@{/carrito/agregar}"><label class="form-label">id<input class="form-control" name="id" type="hidden" th:value="${producto.id}"></label> Agregar al carrito <button class="btn btn-success">Guardar</button></form></article>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body></html>

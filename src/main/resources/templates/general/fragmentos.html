@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:fragment="head">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechShop | Tienda</title>
+<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/webjars/font-awesome/7.3.0/css/all.min.css}">
+<link rel="stylesheet" th:href="@{/css/tienda-ui.css}">
+<script defer th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script defer th:src="@{/js/rutinas.js}"></script>
+</head>
+<body>
+<header th:fragment="header">
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm"><div class="container">
+<a class="navbar-brand fw-bold" th:href="@{/panel}"><i class="fa-solid fa-store me-2"></i>TechShop</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="menuPrincipal">
+<ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" th:href="@{/panel}">Inicio</a></li>
+<li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VENDEDOR')"><a class="nav-link" th:href="@{/categoria/listado}">Categorías</a></li>
+<li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VENDEDOR')"><a class="nav-link" th:href="@{/producto/listado}">Productos</a></li>
+<li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VENDEDOR')"><a class="nav-link" th:href="@{/consultas/ampliada}">Consultas</a></li>
+<li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Idioma</a><ul class="dropdown-menu"><li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li><li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li></ul></li>
+<li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/producto/admin/listado}">Administrar productos</a></li><li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/usuario/listado}">Usuarios</a></li><li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/rol/listado}">Roles</a></li><li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/constante/listado}">Constantes</a></li><li class="nav-item" ><a class="nav-link" th:href="@{/carrito/listado}">Carrito</a></li></ul>
+<a class="nav-link text-white me-3" sec:authorize="!isAuthenticated()" th:href="@{/login}"><i class="fa-solid fa-right-to-bracket me-1"></i>Iniciar sesión</a>
+<span class="navbar-text text-white me-3" sec:authorize="isAuthenticated()"><i class="fa-solid fa-user me-1"></i><span sec:authentication="name"></span></span>
+<form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post"><button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button></form>
+</div></div></nav>
+<div class="bg-light border-bottom py-3"><div class="container"><h1 class="h3 text-success mb-0">TechShop · Tienda en línea</h1></div></div>
+</header>
+<footer th:fragment="footer" class="bg-light border-top py-3 mt-5"><div class="container text-center text-muted small">TechShop · Proyecto académico © 2026</div></footer>
+</body></html>
