@@ -1,0 +1,11 @@
+package com.tienda.controlador;
+import com.tienda.repositorio.*;import com.tienda.servicio.UsuarioService;import org.springframework.stereotype.Controller;import org.springframework.ui.Model;import org.springframework.web.bind.annotation.*;import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller public class UsuarioController {
+ private final UsuarioRepository repo;private final RolRepository roles;private final UsuarioService servicio;
+ public UsuarioController(UsuarioRepository r,RolRepository roles,UsuarioService s){repo=r;this.roles=roles;servicio=s;}
+ @GetMapping("/usuario/listado") public String lista(Model m){m.addAttribute("usuarios",repo.findAll());m.addAttribute("roles",roles.findAll());return "usuario/listado";}
+ @PostMapping("/usuario/guardar") public String guardar(@RequestParam(required=false) Long id,@RequestParam String username,@RequestParam String nombre,@RequestParam String correo,@RequestParam String clave,@RequestParam String rol,@RequestParam(defaultValue="false") boolean activo,RedirectAttributes f){try{servicio.guardar(id,username,nombre,correo,clave,rol,activo);}catch(RuntimeException e){f.addFlashAttribute("error","No se pudo guardar el usuario. Revise los datos.");}return "redirect:/usuario/listado";}
+ @PostMapping("/usuario/eliminar") public String eliminar(@RequestParam Long id,java.security.Principal p){repo.findById(id).filter(u->!u.getUsername().equals(p.getName())).ifPresent(repo::delete);return "redirect:/usuario/listado";}
+ @GetMapping("/registro/nuevo") public String registro(){return "registro/nuevo";}
+ @PostMapping("/registro/nuevo") public String registrar(@RequestParam String username,@RequestParam String nombre,@RequestParam String correo,@RequestParam String clave,RedirectAttributes f){try{servicio.guardar(null,username,nombre,correo,clave,"USUARIO",true);return "redirect:/login";}catch(RuntimeException e){f.addFlashAttribute("error","No se pudo registrar. Revise los datos.");return "redirect:/registro/nuevo";}}
+}
