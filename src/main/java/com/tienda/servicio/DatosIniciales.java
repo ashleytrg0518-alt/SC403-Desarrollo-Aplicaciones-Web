@@ -1,0 +1,8 @@
+package com.tienda.servicio;
+import com.tienda.modelo.*; import com.tienda.repositorio.*; import org.springframework.boot.CommandLineRunner; import org.springframework.stereotype.Component;
+@Component public class DatosIniciales implements CommandLineRunner {
+ private final org.springframework.jdbc.core.JdbcTemplate jdbc; private final RolRepository roles; private final UsuarioRepository usuarios; private final UsuarioService servicio;
+ public DatosIniciales(RolRepository r,UsuarioRepository u,UsuarioService s,org.springframework.jdbc.core.JdbcTemplate jdbc){this.jdbc=jdbc;roles=r;usuarios=u;servicio=s;}
+ public void run(String... args){if(jdbc.queryForObject("select count(*) from categoria",Long.class)==0){try(var in=new org.springframework.core.io.ClassPathResource("data.sql").getInputStream()){for(String sql:new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).split(";"))if(!sql.isBlank())jdbc.execute(sql);}catch(java.io.IOException e){throw new IllegalStateException(e);}}for(String r:new String[]{"ADMIN","VENDEDOR","USUARIO"}) if(roles.findByRol(r).isEmpty()){Rol rol=new Rol();rol.setRol(r);roles.save(rol);}
+ String[] nombres={"ashley","rebeca","pedro"}, tipos={"ADMIN","VENDEDOR","USUARIO"};for(int i=0;i<3;i++){String clave=System.getenv("TECHSHOP_"+tipos[i]+"_PASSWORD");if(clave!=null && !clave.isBlank() && usuarios.findByUsername(nombres[i]).isEmpty())servicio.guardar(null,nombres[i],nombres[i],"",clave,tipos[i],true);}}
+}
